@@ -1,35 +1,36 @@
-from celery import shared_task
 import requests
 from datetime import datetime
-from .models import ForexRate
+from forex_app.models import ForexRate
 
-API_KEY = 'RULHTPRZMKMFZ507'
-BASE = 'EUR'
-TARGET = 'USD'
-URL = f'https://www.alphavantage.co/query?function=CURRENCY_EXCHANGE_RATE&from_currency={BASE}&to_currency={TARGET}&apikey={API_KEY}'
+def fetch_forex_data(base_currency="USD", target_currencies=None):
+    if target_currencies is None:
+        target_currencies = ["EUR"]
 
-@shared_task
-def fetch_live_forex_data():
+    api_url = f"https://api.exchangerate.host/latest?base={base_currency}&symbols={','.join(target_currencies)}"
+
     try:
-        response = requests.get(URL)
+        response = requests.get(api_url, timeout=10)
+        response.raise_for_status()
         data = response.json()
 
-        if "Realtime Currency Exchange Rate" not in data:
-            print("API limit reached or invalid response")
-            return
+        rates = {}
+        for target in target_currencies:
+            rate = data.get("rates", {}).get(target)
+            if rate is None:
+                print(f"Warning: No rate found for {base_currency} -> {target}")
+                rate = 0
+            rates[target] = rate
 
-        rate_info = data["Realtime Currency Exchange Rate"]
-        rate = float(rate_info["5. Exchange Rate"])
-        timestamp = datetime.strptime(rate_info["6. Last Refreshed"], "%Y-%m-%d %H:%M:%S")
+            # Save to DB
+            ForexRate.objects.create(
+                base_currency=base_currency,
+                target_currency=target,
+                rate=rate,
+                updated_at=datetime.now()
+            )
 
-        # Save to DB
-        ForexRate.objects.create(
-            base_currency=BASE,
-            target_currency=TARGET,
-            rate=rate,
-            date=timestamp
-        )
-        print(f"Saved rate: {rate} at {timestamp}")
+        return rates
 
-    except Exception as e:
-        print("Error fetching forex data:", e)
+    except requests.exceptions.RequestException as e:
+        print(f"Error fetching forex data: {e}")
+        return {target: 0 for target in target_currencies}

@@ -32,27 +32,16 @@ def results(request):
     return render(request, 'results.html', context)
 
 # Live API endpoint for latest forex rates
+from forex_app.tasks import fetch_forex_data
+
 def live(request):
-    base = request.GET.get('base', 'USD')
-    target = request.GET.get('target', 'EUR')
-
-    rates = fetch_forex_data(base_currency=base, target_currencies=[target])
-
-    # Ensure rate is valid
-    rate_value = rates.get(target) if rates else None
-    if rate_value is None:
-        from forex_app.models import ForexRate
-        last_record = ForexRate.objects.filter(base_currency=base, target_currency=target).order_by('-updated_at').first()
-        rate_value = last_record.rate if last_record else 0
-
-    data = {
-        'base': base,
-        'target': target,
-        'rate': rate_value,
-        'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-    }
-
-    return JsonResponse(data)
+    data = fetch_forex_data(base_currency="USD", target_currencies=["EUR"])
+    return JsonResponse({
+        "base": "USD",
+        "target": "EUR",
+        "rate": data["EUR"],
+        "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    })
 
 
 # Historical chart data endpoint
