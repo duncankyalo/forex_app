@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="fw-bold mb-3 text-center">Forex Dashboard</h2>
+    <p class="text-center text-secondary mb-4">
+        Select your currencies and date range to view trends and forecast future movements.
+    </p>
+
+    <div class="card shadow-sm p-4">
+        <form method="POST" action="{% url 'results' %}">
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-md-6">
+                    {{ form.base_currency.label_tag }}
+                    {{ form.base_currency }}
+                </div>
+
+                <div class="col-md-6">
+                    {{ form.target_currency.label_tag }}
+                    {{ form.target_currency }}
+                </div>
+
+                <div class="col-md-6">
+                    {{ form.start_date.label_tag }}
+                    {{ form.start_date }}
+                </div>
+
+                <div class="col-md-6">
+                    {{ form.end_date.label_tag }}
+                    {{ form.end_date }}
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-primary btn-lg">Analyze</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="mt-5">
+        <h4 class="fw-bold text-center mb-3">Forecast Settings</h4>
+        <div class="card shadow-sm p-4">
+            <form method="POST" action="{% url 'forecast' %}">
+                {% csrf_token %}
+                {{ forecast_form.as_p }}
+                <div class="text-center mt-3">
+                    <button type="submit" class="btn btn-success">Generate Forecast</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="fw-bold mb-3 text-center">Analysis Results</h2>
+    <p class="text-center text-secondary mb-4">
+        Below are the historical trends, model predictions, and performance metrics for your selected currencies.
+    </p>
+
+    {% if chart %}
+        <div class="card shadow-sm p-3 mb-4">
+            <h5 class="fw-bold text-center">Exchange Rate Trend</h5>
+            <div class="text-center">
+                <img src="data:image/png;base64,{{ chart }}" alt="Forex Trend Chart" class="img-fluid rounded">
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm p-3 mb-4">
+                <h5 class="fw-bold">Model Performance</h5>
+                <p>XGBoost RMSE: <strong>{{ rmse_xgb }}</strong></p>
+                <p>LSTM RMSE: <strong>{{ rmse_lstm }}</strong></p>
+
+                {% if rmse_lstm < rmse_xgb %}
+                    <p class="text-success fw-bold">LSTM performed better.</p>
+                {% else %}
+                    <p class="text-primary fw-bold">XGBoost performed better.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm p-3 mb-4">
+                <h5 class="fw-bold">Forecasted Prices</h5>
+                {% if forecast_data %}
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Predicted Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in forecast_data %}
+                                <tr>
+                                    <td>{{ row.date }}</td>
+                                    <td>{{ row.rate }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="text-muted">No forecast data available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-4">
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-primary me-2">Back to Dashboard</a>
+        <a href="{% url 'live' %}" class="btn btn-primary">View Live Prices</a>
+    </div>
+</div>
+{% endblock %}

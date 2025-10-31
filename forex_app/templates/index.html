@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="text-center mt-5">
+    <h1 class="fw-bold mb-3">Forex Prediction and Analysis</h1>
+    <p class="lead text-secondary mb-4">
+        Analyze currency trends, forecast future rates, and track live forex movements in real time.
+    </p>
+
+    <img src="{% static 'images/forex_banner.png' %}" alt="Forex Banner" class="img-fluid mb-4" style="max-height: 320px;">
+
+    <div class="d-flex justify-content-center gap-3">
+        <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg">Go to Dashboard</a>
+        <a href="{% url 'live' %}" class="btn btn-outline-primary btn-lg">View Live Prices</a>
+    </div>
+</div>
+
+<div class="row mt-5 text-center">
+    <div class="col-md-4">
+        <h4 class="fw-bold">Data Accuracy</h4>
+        <p>Access verified forex data directly from trusted APIs like Alpha Vantage.</p>
+    </div>
+    <div class="col-md-4">
+        <h4 class="fw-bold">AI Forecasting</h4>
+        <p>Use XGBoost and LSTM models to predict exchange rate movements.</p>
+    </div>
+    <div class="col-md-4">
+        <h4 class="fw-bold">Live Monitoring</h4>
+        <p>Track minute-by-minute forex price updates and visualize trends dynamically.</p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="fw-bold mb-3 text-center">Live Forex Prices</h2>
+    <p class="text-center text-secondary mb-4">
+        Track real-time exchange rates for major currency pairs. Prices refresh automatically every few seconds.
+    </p>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered text-center align-middle">
+            <thead class="table-primary">
+                <tr>
+                    <th>Base Currency</th>
+                    <th>Target Currency</th>
+                    <th>Exchange Rate</th>
+                    <th>Last Updated</th>
+                </tr>
+            </thead>
+            <tbody id="live-data">
+                <!-- Live data loads here via JavaScript -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+async function fetchLiveData() {
+    try {
+        const response = await fetch("{% url 'live_data_api' %}");
+        const data = await response.json();
+        const tableBody = document.getElementById('live-data');
+        tableBody.innerHTML = '';
+
+        data.forEach(item => {
+            const row = `
+                <tr>
+                    <td>${item.base_currency}</td>
+                    <td>${item.target_currency}</td>
+                    <td>${parseFloat(item.rate).toFixed(4)}</td>
+                    <td>${item.updated_at}</td>
+                </tr>
+            `;
+            tableBody.innerHTML += row;
+        });
+    } catch (error) {
+        console.error('Error fetching live data:', error);
+    }
+}
+
+// Refresh every 5 seconds
+fetchLiveData();
+setInterval(fetchLiveData, 5000);
+</script>
+{% endblock %}
